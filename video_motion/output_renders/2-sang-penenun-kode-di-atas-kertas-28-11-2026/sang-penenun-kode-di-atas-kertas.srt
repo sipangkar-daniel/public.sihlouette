@@ -1,0 +1,191 @@
+1
+00:00:00,040 --> 00:00:02,740
+Tiap kali lu buka aplikasi atau dengerin
+
+2
+00:00:02,740 --> 00:00:05,440
+musik di HP, pernah kebayang nggak kalau
+
+3
+00:00:05,440 --> 00:00:08,130
+baris kode pertama di dunia itu ditulis
+
+4
+00:00:08,130 --> 00:00:10,440
+seratus tahun sebelum komputer listrik ditemukan?
+
+5
+00:00:10,440 --> 00:00:13,600
+Hari ini, dunia memujanya sebagai pionir pemrograman modern.
+
+6
+00:00:13,600 --> 00:00:15,560
+Tapi di zamannya, perempuan bahkan
+
+7
+00:00:15,560 --> 00:00:17,140
+dilarang masuk perpustakaan ilmiah.
+
+8
+00:00:17,140 --> 00:00:19,880
+Dia terpaksa menerbitkan karyanya tanpa nama asli.
+
+9
+00:00:19,880 --> 00:00:22,620
+Bahkan di mata sebagian kritikus sejarah yang
+
+10
+00:00:22,620 --> 00:00:25,360
+skeptis, dia sempat diremehkan sebagai juru tulis
+
+11
+00:00:25,360 --> 00:00:27,710
+yang cuma mendompleng mesin ciptaan mentornya.
+
+12
+00:00:27,710 --> 00:00:29,790
+Padahal, hidup wanita ini adalah
+
+13
+00:00:29,790 --> 00:00:31,860
+eksperimen yang brutal sejak bayi.
+
+14
+00:00:31,860 --> 00:00:35,180
+Ayahnya, seorang penyair paling flamboyan sekaligus penuh skandal
+
+15
+00:00:35,180 --> 00:00:38,500
+di Eropa, pergi meninggalkannya saat umurnya baru sebulan.
+
+16
+00:00:38,500 --> 00:00:40,990
+Karena takut darah 'gila' ayahnya menurun,
+
+17
+00:00:40,990 --> 00:00:43,480
+ibunya mengurung dia dalam disiplin matematika
+
+18
+00:00:43,480 --> 00:00:45,560
+ekstrem dan melarangnya menyentuh puisi.
+
+19
+00:00:45,560 --> 00:00:48,700
+Di umur tiga belas tahun, serangan campak parah
+
+20
+00:00:48,700 --> 00:00:51,850
+membuat tubuhnya lumpuh dan terbaring hampir tiga tahun.
+
+21
+00:00:51,850 --> 00:00:54,210
+Tapi saat kakinya nggak bisa melangkah,
+
+22
+00:00:54,210 --> 00:00:56,180
+kepalanya justru berlari melampaui abadnya.
+
+23
+00:00:56,180 --> 00:00:59,050
+Saat diminta menerjemahkan artikel tentang rancangan mesin
+
+24
+00:00:59,050 --> 00:01:01,930
+hitung roda gigi yang bahkan belum selesai
+
+25
+00:01:01,930 --> 00:01:04,800
+dibangun, dia menyelipkan catatan rahasia yang tiga
+
+26
+00:01:04,800 --> 00:01:07,260
+kali lebih panjang dari naskah aslinya.
+
+27
+00:01:07,260 --> 00:01:09,730
+Dia bahkan menemukan kesalahan fatal pada
+
+28
+00:01:09,730 --> 00:01:12,190
+rumus mentornya sendiri, lalu menyusun algoritma
+
+29
+00:01:12,190 --> 00:01:14,240
+cetak pertama di sejarah manusia.
+
+30
+00:01:14,240 --> 00:01:17,120
+Saat ilmuwan lain cuma melihat mesin itu
+
+31
+00:01:17,120 --> 00:01:20,000
+sebagai kalkulator raksasa, dia meramalkan kalau kelak
+
+32
+00:01:20,000 --> 00:01:22,870
+mesin bisa memanipulasi simbol untuk menggubah musik
+
+33
+00:01:22,870 --> 00:01:25,750
+dan karya seni, persis seperti alat tenun
+
+34
+00:01:25,750 --> 00:01:28,220
+yang merajut benang jadi pola bunga.
+
+35
+00:01:28,220 --> 00:01:30,270
+Sayangnya, obsesi pada angka juga
+
+36
+00:01:30,270 --> 00:01:31,910
+menyeretnya ke sisi gelap.
+
+37
+00:01:31,910 --> 00:01:35,190
+Dia mencoba menaklukkan arena pacuan kuda pakai rumus
+
+38
+00:01:35,190 --> 00:01:38,470
+peluang, yang justru gagal total dan membuatnya terlilit
+
+39
+00:01:38,470 --> 00:01:41,750
+utang besar sampai harus diam-diam menggadaikan berlian keluarganya.
+
+40
+00:01:41,750 --> 00:01:44,360
+Hidupnya berakhir tragis di usia tiga puluh
+
+41
+00:01:44,360 --> 00:01:46,970
+enam tahun akibat kanker rahim, persis di
+
+42
+00:01:46,970 --> 00:01:49,580
+usia yang sama saat ayah penyair yang
+
+43
+00:01:49,580 --> 00:01:52,190
+tak pernah ia kenal itu meninggal dunia.
+
+44
+00:01:52,190 --> 00:01:54,950
+Mesin yang ia tulis kodenya nggak pernah
+
+45
+00:01:54,950 --> 00:01:57,700
+selesai dibangun semasa hidupnya, tapi visinya menghidupkan
+
+46
+00:01:57,700 --> 00:02:00,070
+layar di genggaman lu hari ini.
+
+47
+00:02:00,070 --> 00:02:02,040
+Tanpa nyebut namanya di komentar...
+
+48
+00:02:02,040 --> 00:02:04,010
+lu tahu siapa sosok ini?

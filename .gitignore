@@ -1,0 +1,16 @@
+# IDE & Agent Local Folders
+.idea/
+.junie/
+.DS_Store
+
+# Python Virtual Environment & Cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Temp Browser & Scrapling Cache
+.scrapling_cache/
+crawl_data/
+_cdp_profile_*/
+*-main-temp.mp4
+*.concat.txt
