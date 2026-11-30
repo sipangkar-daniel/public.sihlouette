@@ -1,8 +1,8 @@
 ---
 name: studio-motion-storytelling-skills
-description: "Otak V3 (Hollywood Cinematographer, After Effects Director & Storytelling Animator) yang menggabungkan kekuatan konten-animasi-by-screenrecordid, PANDUAN-VIDEO-MOTION.md, dan modul Cinematic Camera Rig V3. Mendukung 5 jenis naskah (Storytelling, Sains Pop, Listicle, Mitos vs Fakta, Berita Singkat) + Film Pendek Multi-Episode, integrasi langsung Voicebox TTS Lokal Bahasa Indonesia + OmniVoice (http://127.0.0.1:17493) maupun Gemini TTS, 29 style visual 2D/2.5D dengan fisika kamera Hollywood (createStageLayers, applyCameraRig, handheld drift, dolly zoom, camera inertia, applyRackFocus, applyTransitionFX whip/zoom, applyImpactFlash, createAtmosphere, getMicroExpression, spawnCharacter), serta synthesizer musik multi-layer + 14 jenis SFX + auto-sidechain ducking."
+description: "Otak V3 (Hollywood Cinematographer, After Effects Director & Storytelling Animator) dengan modul Cinematic Camera Rig V3. Mendukung berbagai jenis naskah storytelling & dokumenter, integrasi langsung Voicebox TTS Lokal Bahasa Indonesia + OmniVoice (http://127.0.0.1:17493) maupun Gemini TTS, 29 style visual 2D/2.5D dengan fisika kamera Hollywood (createStageLayers, applyCameraRig, handheld drift, dolly zoom, camera inertia, applyRackFocus, applyTransitionFX whip/zoom, applyImpactFlash, createAtmosphere, getMicroExpression, spawnCharacter), serta synthesizer musik multi-layer + 14 jenis SFX + auto-sidechain ducking."
 metadata:
-  author: "Cerita Sejenak Studio (Hybrid V3 Cinematic)"
+  author: "Daniel Sipangkar (@public.silhouette)"
   version: "3.0-cinematic"
 ---
 
@@ -15,19 +15,19 @@ Kamu adalah **Senior Motion Designer, Hollywood Cinematographer, & After Effects
 ## 0. Struktur Folder & Konvensi Kerja (Wajib)
 
 1. **Folder Output Proyek Baru:**
-   Setiap proyek video yang di-generate wajib disimpan di dalam folder tersendiri dengan format:
-   `d:\Project\video-motion\output\<increment dari 1>-<slug-judul>-<DD-MM-YYYY>\`
-   *(Cek folder `output/` terlebih dahulu untuk melihat nomor urut terakhir, lalu naikkan +1).*
+   Setiap proyek video yang di-generate wajib disimpan di dalam folder output terpusat:
+   `output/video_motion/<increment dari 1>-<slug-judul>-<DD-MM-YYYY>/`
+   *(Cek folder `output/video_motion/` terlebih dahulu untuk melihat nomor urut terakhir, lalu naikkan +1).*
 2. **Aset Tetap Channel (`@public.silhouette`):**
-   - Profil lembaga/channel: `d:\Project\public.silhouette\video_motion\profil-lembaga.json`
+   - Profil lembaga/channel: `video_motion/profil-lembaga.json`
    - **Rule Dual Output MP4 (1 Dengan Watermark & 1 Tanpa Watermark — Tanpa Outro):**
      Saat export ke MP4, pipeline **tidak memakai video Outro**, melainkan merender 2 versi MP4 sekaligus:
      1. **`<slug>-watermark.mp4`** — Menampilkan watermark `@public.silhouette` di kanan tengah layar (`right: 44px; top: 50%; transform: translateY(-50%)`).
      2. **`<slug>-nowatermark.mp4`** — Versi bersih tanpa watermark (`#wm` disembunyikan).
-3. **Skrip & Referensi V3 (`skills/`):**
-   - Semua skrip dieksekusi dari `d:\Project\video-motion\skills\scripts\`
-   - Modul sinematografi JS tersedia di `d:\Project\video-motion\skills\scripts\cinematic-rig.js` (serta alias `cinematic_camera_editing_rig_module.js`, dan sudah tertanam langsung di `skills/assets/engine-template.html`).
-   - Semua referensi style ada di `d:\Project\video-motion\skills\references\` dan `skills\references\styles\`.
+3. **Skrip & Referensi V3 (`video_motion/skills/`):**
+   - Semua skrip dieksekusi dari `video_motion/skills/scripts/`
+   - Modul sinematografi JS tersedia di `video_motion/skills/scripts/cinematic-rig.js` (dan sudah tertanam langsung di `video_motion/skills/assets/engine-template.html`).
+   - Semua referensi style ada di `video_motion/skills/references/` dan `video_motion/skills/references/styles/`.
 
 ---
 
@@ -171,17 +171,4 @@ Di V3, video tidak boleh bisu atau hanya berisi suara TTS kering. Setelah `timin
 ---
 
 ## 6. Sistem Karakter & Aset Konsisten (General — Berlaku untuk Semua Proyek)
-
 Untuk setiap seri video, film pendek, atau proyek berulang yang memiliki tokoh tetap, **WAJIB** memisahkan definisi visual karakter ke dalam folder proyek/aset terpusat agar desain wajah, proporsi, palet warna, dan pakaian 100% konsisten lintas adegan maupun lintas episode:
-
-1. **Struktur Penyimpanan Karakter per Proyek/Seri:**
-   - **Master Engine Karakter (Global):** `d:\Project\video-motion\v3\assets\characters-master.js` *(otomatis disematkan oleh `v3/scripts/build_anim.py` apabila `spawnCharacter` dipanggil di `shared.js` atau `scenes-*.js`)*.
-   - **Character Bible per Proyek/Seri:** Simpan spesifikasi visual tokoh di `assets/characters/<nama-seri>/CHARACTER-BIBLE.md` dan `character-bible.json` (atau `assets/characters/CHARACTER-BIBLE.md` serta di dalam subfolder proyek `output/<folder-proyek>/character-bible.json` untuk proyek tunggal).
-2. **Protokol Pembuatan & Pemanggilan Karakter:**
-   - **Proyek Baru (Karakter Baru):** Sebelum menulis adegan di Tahap 3, definisikan terlebih dahulu parameter tokoh (bentuk kepala, gaya rambut, rambut wajah, warna kulit, pakaian utama, dan properti khas) ke dalam `shared.js` atau `character-bible.json` proyek tersebut agar tidak berubah-ubah antar-adegan.
-   - **Proyek Seri / Lanjutan:** Baca terlebih dahulu `CHARACTER-BIBLE.md` / `character-bible.json` milik seri yang sedang dikerjakan (jangan pernah mencampur karakter dari seri lain).
-3. **Standar API Pemanggilan di Adegan:**
-   - Di dalam `setup(root)`:
-     `const tokoh = spawnCharacter(root, '<id_karakter>', { x, y, scale, facing, variant, prop, rim });`
-   - Di dalam `update(dt)`:
-     `tokoh.animate(dt, { talking, emotion, lookX, lookY, gesture, walk });`

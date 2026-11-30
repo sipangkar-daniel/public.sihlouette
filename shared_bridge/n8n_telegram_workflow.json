@@ -1,0 +1,917 @@
+﻿{
+  "name": "Public Silhouette - Telegram Multi-Agent Docker Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -240,
+        160
+      ],
+      "id": "e29f0047-d2ab-42c3-92c0-e9689ed989b0",
+      "name": "Telegram Trigger",
+      "webhookId": "f7e5c666-fb14-4672-87d0-1468e8bc7aad",
+      "credentials": {
+        "telegramApi": {
+          "id": "5decfSitaGLzEN4e",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nconst input = $input.first().json;\nconst isCallback = Boolean(input.callback_query);\n\nlet chatId = 0;\nlet text = '';\nlet action = '';\nlet value = '';\n\nif (isCallback) {\n  const cb = input.callback_query;\n  chatId = cb.message.chat.id;\n  const rawData = cb.data || '';\n  const parts = rawData.split('|');\n  action = parts[0] || '';\n  value = parts.slice(1).join('|') || '';\n} else if (input.message) {\n  chatId = input.message.chat.id;\n  text = (input.message.text || '').trim();\n}\n\n// Inisialisasi state default\nif (!staticData.step) staticData.step = 'IDLE';\nif (!staticData.selectedAccount) staticData.selectedAccount = 'akun_1';\nif (!staticData.selectedStyle) staticData.selectedStyle = 'kolase-dokumenter';\nif (!staticData.selectedMood) staticData.selectedMood = 'chill';\n\nlet route = 'SHOW_MENU';\nlet agent1Mode = 'new';\n\nif (isCallback) {\n  if (action === 'menu' && value === 'blind_item') {\n    staticData.selectedMenu = 'blind_item';\n    staticData.step = 'SELECT_ACCOUNT';\n    route = 'CHECK_OAUTH';\n  } else if (action === 'acc' && value) {\n    staticData.selectedAccount = value;\n    staticData.step = 'WAITING_TOPIC';\n    route = 'ASK_TOPIC';\n  } else if (action === 'new_acc') {\n    staticData.step = 'WAITING_OAUTH_CALLBACK';\n    route = 'START_OAUTH';\n  } else if (action === 'trust_retry') {\n    route = 'RUN_AGENT1';\n    agent1Mode = 'new';\n  } else if (action === 'approve_script') {\n    staticData.step = 'WAITING_STYLE_MOOD';\n    route = 'ASK_AGENT2_OPTIONS';\n  } else if (action === 'set_style' && value) {\n    staticData.selectedStyle = value;\n    route = 'ASK_MOOD_OPTIONS';\n  } else if (action === 'run_agent2') {\n    if (value && value !== 'default') {\n      staticData.selectedMood = value;\n    }\n    staticData.step = 'RENDERING_AGENT2';\n    route = 'RUN_AGENT2';\n  }\n} else {\n  const lower = text.toLowerCase();\n  if (lower === '/start' || lower === '/menu' || lower === 'menu') {\n    staticData.step = 'IDLE';\n    route = 'SHOW_MENU';\n  } else if (staticData.step === 'WAITING_OAUTH_CALLBACK' || text.startsWith('http://localhost') || text.startsWith('http://127.0.0.1')) {\n    staticData.oauthCallbackUrl = text;\n    route = 'COMPLETE_OAUTH';\n  } else if (staticData.step === 'WAITING_TOPIC') {\n    staticData.lastTopic = text;\n    staticData.step = 'AGENT1_REVIEW';\n    agent1Mode = 'new';\n    route = 'RUN_AGENT1';\n  } else if (staticData.step === 'AGENT1_REVIEW') {\n    // User membalas di chat untuk menjawab pertanyaan Gemini (grill-me) atau meminta revisi naskah\n    staticData.lastUserReply = text;\n    agent1Mode = 'reply';\n    route = 'RUN_AGENT1';\n  } else {\n    staticData.step = 'IDLE';\n    route = 'SHOW_MENU';\n  }\n}\n\nreturn [{\n  json: {\n    route,\n    chatId,\n    text,\n    action,\n    value,\n    agent1Mode,\n     agent1Input: agent1Mode === 'reply' ? (staticData.lastUserReply || text) : (staticData.lastTopic || text),\n    topic: staticData.lastTopic || '',\n    account: staticData.selectedAccount || 'akun_1',\n    pendingOauthAccount: staticData.pendingOauthAccount || 'akun_1',\n    oauthCallbackUrl: staticData.oauthCallbackUrl || text,\n    style: staticData.selectedStyle || 'kolase-dokumenter',\n    mood: staticData.selectedMood || 'chill'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        160
+      ],
+      "id": "11111111-2222-4333-8444-555555555501",
+      "name": "Router State Machine"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "SHOW_MENU",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SHOW_MENU"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "CHECK_OAUTH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CHECK_OAUTH"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "START_OAUTH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "START_OAUTH"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "COMPLETE_OAUTH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "COMPLETE_OAUTH"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "ASK_TOPIC",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ASK_TOPIC"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "RUN_AGENT1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "RUN_AGENT1"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "ASK_AGENT2_OPTIONS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ASK_AGENT2_OPTIONS"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "ASK_MOOD_OPTIONS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ASK_MOOD_OPTIONS"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "RUN_AGENT2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "RUN_AGENT2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        160
+      ],
+      "id": "11111111-2222-4333-8444-555555555502",
+      "name": "Arahkan Alur Bot"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": \"Halo, bisa pilih menu tersedia:\",\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"ðŸ•µï¸ Blind Item / Mystery Storytelling\",\n          \"callback_data\": \"menu|blind_item\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        -480
+      ],
+      "id": "11111111-2222-4333-8444-555555555503",
+      "name": "1. Tampilkan Menu Utama"
+    },
+    {
+      "parameters": {
+        "command": "python3 /projects/public.silhouette/shared_bridge/docker_n8n_helper.py list-accounts"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -320
+      ],
+      "id": "11111111-2222-4333-8444-555555555504",
+      "name": "2a. Cek Gemini OAuth di Docker"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = ($input.first().json.stdout || '{}').trim();\nlet parsed = { has_accounts: false, accounts: [] };\ntry {\n  parsed = JSON.parse(raw.split('\\n').pop());\n} catch (e) {}\n\nconst chatId = $('Router State Machine').first().json.chatId;\nconst keyboard = [];\n\nif (parsed.has_accounts && Array.isArray(parsed.accounts)) {\n  for (const item of parsed.accounts) {\n    keyboard.push([\n      { text: `ðŸ‘¤ ${item.email} (${item.account})`, callback_data: `acc|${item.account}` }\n    ]);\n  }\n}\n\nkeyboard.push([\n  { text: 'âž• Tambah Akun Gemini OAuth', callback_data: 'new_acc' }\n]);\n\nconst messageText = parsed.has_accounts\n  ? 'ðŸ” Pilih akun Gemini OAuth yang tersedia, atau tambah akun baru:'\n  : 'âš ï¸ Belum ada akun Gemini OAuth yang terdaftar di Docker.\\nSilakan klik tombol Tambah Akun di bawah ini:';\n\nreturn [{\n  json: {\n    chatId,\n    messageText,\n    reply_markup: {\n      inline_keyboard: keyboard\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -320
+      ],
+      "id": "11111111-2222-4333-8444-555555555505",
+      "name": "2b. Susun Tombol OAuth"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": {{ JSON.stringify($json.messageText) }},\n  \"reply_markup\": {{ JSON.stringify($json.reply_markup) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        -320
+      ],
+      "id": "11111111-2222-4333-8444-555555555506",
+      "name": "2c. Kirim Pilihan Akun OAuth"
+    },
+    {
+      "parameters": {
+        "command": "python3 /projects/public.silhouette/shared_bridge/docker_n8n_helper.py start-oauth"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -160
+      ],
+      "id": "11111111-2222-4333-8444-555555555507",
+      "name": "3a. Mulai Login OAuth Baru di Docker"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nconst chatId = $('Router State Machine').first().json.chatId;\nconst raw = ($input.first().json.stdout || '{}').trim();\nlet res = {};\ntry {\n  res = JSON.parse(raw.split('\\n').pop());\n} catch (e) {}\n\nstaticData.pendingOauthAccount = res.account || 'akun_1';\n\nlet msg = '';\nlet reply_markup = undefined;\nif (res.already_logged_in) {\n  staticData.selectedAccount = res.account;\n  staticData.step = 'WAITING_TOPIC';\n  msg = `âœ… ${res.message}\\n\\nSekarang sebutkan 1 nama tokoh yang akan kita buat videonya:`;\n} else if (res.auth_url) {\n  staticData.step = 'WAITING_OAUTH_CALLBACK';\n  msg = `ðŸ”‘ Tambah Akun Gemini OAuth (${res.account})\\n\\n1. Klik tombol [ ðŸ”— Buka Halaman Login Google ] di bawah ini (atau klik link utuh berikut):\\n${res.auth_url}\\n\\n2. Setelah login & klik Allow/Izinkan, Google akan menampilkan Authorization Code (4/0A...).\\n3. Copy kode tersebut lalu tempel & kirim langsung ke chat Telegram ini!`;\n  reply_markup = {\n    inline_keyboard: [\n      [\n        { text: 'ðŸ”— Buka Halaman Login Google OAuth', url: res.auth_url }\n      ]\n    ]\n  };\n} else {\n  msg = `âš ï¸ Gagal mendapatkan link OAuth dari Gemini CLI.\\nLog: ${res.log_tail || 'Unknown'}`;\n}\n\nreturn [{ json: { chatId, msg, reply_markup } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -160
+      ],
+      "id": "11111111-2222-4333-8444-555555555508",
+      "name": "3b. Siapkan Link OAuth"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": {{ JSON.stringify($json.msg) }},\n  \"disable_web_page_preview\": true{{ $json.reply_markup ? ',\\n  \"reply_markup\": ' + JSON.stringify($json.reply_markup) : '' }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        -160
+      ],
+      "id": "11111111-2222-4333-8444-555555555509",
+      "name": "3c. Kirim Link OAuth ke Telegram"
+    },
+    {
+      "parameters": {
+        "command": "=python3 /projects/public.silhouette/shared_bridge/docker_n8n_helper.py complete-oauth --account \"{{ $json.pendingOauthAccount }}\" --callback-url {{ JSON.stringify($json.oauthCallbackUrl) }}"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        560,
+        0
+      ],
+      "id": "11111111-2222-4333-8444-555555555510",
+      "name": "3d. Selesaikan Callback OAuth di Docker"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nconst chatId = $('Router State Machine').first().json.chatId;\nconst raw = ($input.first().json.stdout || '{}').trim();\nlet res = {};\ntry {\n  res = JSON.parse(raw.split('\\n').pop());\n} catch (e) {}\n\nlet text = '';\nif (res.ok) {\n  staticData.selectedAccount = res.account;\n  staticData.step = 'WAITING_TOPIC';\n  text = `âœ… ${res.message}\\n\\nSebutkan 1 nama tokoh yang akan kita buat videonya:`;\n} else {\n  text = `âš ï¸ Gagal memverifikasi OAuth: ${res.error || 'Unknown error'}\\n\\nSilakan paste ulang Authorization Code dari Google atau klik Tambah Akun lagi.`;\n}\n\nreturn [{ json: { chatId, text } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "11111111-2222-4333-8444-555555555511",
+      "name": "3e. Cek Hasil Login OAuth"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": {{ JSON.stringify($json.text) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "11111111-2222-4333-8444-555555555512",
+      "name": "3f. Info Status OAuth & Minta Tokoh"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": {{ JSON.stringify('âœ… Akun terpilih (' + $json.account + ').\\n\\nSebutkan 1 nama tokoh (atau topik/angle cerita) yang akan kita buat videonya:') }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        140
+      ],
+      "id": "11111111-2222-4333-8444-555555555513",
+      "name": "4. Minta Nama Tokoh"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": {{ JSON.stringify('â³ Agent 1 (Scriptwriter) sedang memproses \"' + $json.agent1Input + '\" di Docker menggunakan akun (' + $json.account + '). Mohon tunggu sekitar 1 menit...') }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        280
+      ],
+      "id": "11111111-2222-4333-8444-555555555514",
+      "name": "5a. Info Mulai Agent 1"
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Router State Machine').first().json.chatId }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        280
+      ],
+      "id": "11111111-2222-4333-8444-555555555515",
+      "name": "5b. Status Mengetik Agent 1",
+      "credentials": {
+        "telegramApi": {
+          "id": "5decfSitaGLzEN4e",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=python3 /projects/public.silhouette/shared_bridge/docker_n8n_helper.py run-agent1 --account \"{{ $('Router State Machine').first().json.account }}\" --mode \"{{ $('Router State Machine').first().json.agent1Mode }}\" --input {{ JSON.stringify($('Router State Machine').first().json.agent1Input) }}"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        280
+      ],
+      "id": "11111111-2222-4333-8444-555555555516",
+      "name": "5c. Eksekusi Agent 1 di Docker",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nconst ctx = $('Router State Machine').first().json;\nconst raw = ($input.first().json.stdout || '').trim();\nconst stderr = ($input.first().json.stderr || '').trim();\n\nlet res = null;\ntry {\n  const lines = raw.split('\\n').filter(Boolean);\n  res = JSON.parse(lines[lines.length - 1]);\n} catch (e) {\n  res = {\n    ok: false,\n    telegram_message: raw.slice(-2000) || stderr.slice(-1500) || 'Gagal menjalankan Agent 1',\n    error: stderr.slice(-1000)\n  };\n}\n\nif (res.recommended_style) staticData.selectedStyle = res.recommended_style;\nif (res.recommended_mood) staticData.selectedMood = res.recommended_mood;\n\nconst keyboard = [];\nif (res.ok) {\n  keyboard.push([\n    { text: 'âœ… Approve Naskah & Pilih Visual Agent 2', callback_data: 'approve_script' }\n  ]);\n}\nkeyboard.push([\n  { text: 'ðŸ”„ Jalankan Ulang / Izinkan', callback_data: 'trust_retry' },\n  { text: 'ðŸ  Menu Utama', callback_data: 'menu|blind_item' }\n]);\n\nconst msg = res.ok\n  ? `âœ… *Output Agent 1 (Scriptwriter)*\\n\\n${res.telegram_message}\\n\\nðŸ’¡ _Ketik balasan langsung di chat ini jika ingin menjawab pertanyaan Gemini atau merevisi naskah, atau klik tombol Approve di bawah untuk lanjut ke Agent 2:_`\n  : `âš ï¸ *Agent 1 membutuhkan izin / mengalami kendala pada akun (${ctx.account}):*\\n\\n${res.error || res.telegram_message}`;\n\nreturn [{\n  json: {\n    chatId: ctx.chatId,\n    text: msg.slice(0, 4000),\n    reply_markup: {\n      inline_keyboard: keyboard\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        280
+      ],
+      "id": "11111111-2222-4333-8444-555555555517",
+      "name": "5d. Format Hasil & Approval Agent 1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": {{ JSON.stringify($json.text) }},\n  \"reply_markup\": {{ JSON.stringify($json.reply_markup) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        280
+      ],
+      "id": "11111111-2222-4333-8444-555555555518",
+      "name": "5e. Kirim Hasil Agent 1 ke Telegram"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": \"ðŸŽ¨ Pilih Style Visual Animasi untuk Agent 2 (Video Motion):\\n(Rekomendasi Agent 1: {{ $json.style }} + musik {{ $json.mood }})\",\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"âš¡ Langsung Render (Rekomendasi: {{ $json.style }} + {{ $json.mood }})\",\n          \"callback_data\": \"run_agent2|default\"\n        }\n      ],\n      [\n        {\n          \"text\": \"ðŸ—‚ï¸ Kolase Dokumenter\",\n          \"callback_data\": \"set_style|kolase-dokumenter\"\n        },\n        {\n          \"text\": \"ðŸŒ‘ Siluet Misteri\",\n          \"callback_data\": \"set_style|siluet\"\n        }\n      ],\n      [\n        {\n          \"text\": \"ðŸ§± Stop-Motion Clay\",\n          \"callback_data\": \"set_style|stop-motion\"\n        },\n        {\n          \"text\": \"ðŸ“° Panel Komik\",\n          \"callback_data\": \"set_style|panel-komik\"\n        }\n      ],\n      [\n        {\n          \"text\": \"âœ‚ï¸ Papercut Diorama\",\n          \"callback_data\": \"set_style|papercut\"\n        },\n        {\n          \"text\": \"ðŸ–‹ï¸ Manga Hitam-Putih\",\n          \"callback_data\": \"set_style|manga\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        440
+      ],
+      "id": "11111111-2222-4333-8444-555555555519",
+      "name": "6a. Pilihan Style Visual Agent 2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": \"âœ… Style visual dipilih: {{ $json.style }}\\n\\nðŸŽµ Sekarang pilih Mood Musik & 14 SFX untuk mulai merender Video Motion:\",\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"ðŸŒ™ Chill (Misterius & Tenang - Recommended)\",\n          \"callback_data\": \"run_agent2|chill\"\n        }\n      ],\n      [\n        {\n          \"text\": \"ðŸ”¥ Epic (Dramatis & Tegang)\",\n          \"callback_data\": \"run_agent2|epic\"\n        }\n      ],\n      [\n        {\n          \"text\": \"ðŸ•¯ï¸ Warm (Akustik Reflektif)\",\n          \"callback_data\": \"run_agent2|warm\"\n        }\n      ],\n      [\n        {\n          \"text\": \"âœ¨ Ceria (Upbeat & Ringan)\",\n          \"callback_data\": \"run_agent2|ceria\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        600
+      ],
+      "id": "11111111-2222-4333-8444-555555555520",
+      "name": "6b. Pilihan Mood Musik Agent 2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": {{ $json.chatId }},\n  \"text\": {{ JSON.stringify('ðŸŽ¬ Agent 2 (Video Motion) sedang memproduksi animasi sinematik & merender MP4 di Docker...\\n\\nâ€¢ Tokoh/Topik: ' + $json.topic + '\\nâ€¢ Akun: ' + $json.account + '\\nâ€¢ Style Visual: ' + $json.style + '\\nâ€¢ Mood Musik: ' + $json.mood + '\\n\\nMohon tunggu beberapa menit hingga proses render selesai.') }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        780
+      ],
+      "id": "11111111-2222-4333-8444-555555555521",
+      "name": "7a. Info Mulai Render Agent 2"
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Router State Machine').first().json.chatId }}",
+        "action": "upload_video"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        780
+      ],
+      "id": "11111111-2222-4333-8444-555555555522",
+      "name": "7b. Status Uploading Video",
+      "credentials": {
+        "telegramApi": {
+          "id": "5decfSitaGLzEN4e",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=python3 /projects/public.silhouette/shared_bridge/docker_n8n_helper.py run-agent2 --account \"{{ $('Router State Machine').first().json.account }}\" --style \"{{ $('Router State Machine').first().json.style }}\" --mood \"{{ $('Router State Machine').first().json.mood }}\" --chat-id \"{{ $('Router State Machine').first().json.chatId }}\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        780
+      ],
+      "id": "11111111-2222-4333-8444-555555555523",
+      "name": "7c. Eksekusi Agent 2 di Docker"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nstaticData.step = 'IDLE';\n\nconst ctx = $('Router State Machine').first().json;\nconst raw = ($input.first().json.stdout || '{}').trim();\nlet res = {};\ntry {\n  const lines = raw.split('\\n').filter(Boolean);\n  res = JSON.parse(lines[lines.length - 1]);\n} catch (e) {}\n\nreturn [{\n  json: {\n    chatId: ctx.chatId,\n    topic: ctx.topic,\n    judul: res.judul || ctx.topic,\n    style: res.style || ctx.style,\n    mood: res.mood || ctx.mood,\n    video_path: res.video_path || '',\n    video_nowatermark_path: res.video_nowatermark_path || '',\n    caption: res.caption || '',\n    tagar: res.tagar || '#publicsilhouette #blinditem'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        780
+      ],
+      "id": "11111111-2222-4333-8444-555555555524",
+      "name": "7d. Parse Path Video MP4"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.video_path }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        780
+      ],
+      "id": "11111111-2222-4333-8444-555555555525",
+      "name": "7e. Baca File MP4 di Docker"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('7d. Parse Path Video MP4').item.json.chatId }}",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "=âœ… Video Motion selesai dirender!\n\nðŸ“œ Judul: {{ $('7d. Parse Path Video MP4').item.json.judul }}\nðŸŽ¨ Style: {{ $('7d. Parse Path Video MP4').item.json.style }} | ðŸŽµ Musik: {{ $('7d. Parse Path Video MP4').item.json.mood }}\n\n{{ $('7d. Parse Path Video MP4').item.json.caption }}\n{{ $('7d. Parse Path Video MP4').item.json.tagar }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1660,
+        780
+      ],
+      "id": "11111111-2222-4333-8444-555555555526",
+      "name": "7f. Kirim Video Motion ke Telegram",
+      "credentials": {
+        "telegramApi": {
+          "id": "5decfSitaGLzEN4e",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Router State Machine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router State Machine": {
+      "main": [
+        [
+          {
+            "node": "Arahkan Alur Bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arahkan Alur Bot": {
+      "main": [
+        [
+          {
+            "node": "1. Tampilkan Menu Utama",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "2a. Cek Gemini OAuth di Docker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3a. Mulai Login OAuth Baru di Docker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "3d. Selesaikan Callback OAuth di Docker",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "4. Minta Nama Tokoh",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5a. Info Mulai Agent 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "6a. Pilihan Style Visual Agent 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "6b. Pilihan Mood Musik Agent 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "7a. Info Mulai Render Agent 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2a. Cek Gemini OAuth di Docker": {
+      "main": [
+        [
+          {
+            "node": "2b. Susun Tombol OAuth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2b. Susun Tombol OAuth": {
+      "main": [
+        [
+          {
+            "node": "2c. Kirim Pilihan Akun OAuth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3a. Mulai Login OAuth Baru di Docker": {
+      "main": [
+        [
+          {
+            "node": "3b. Siapkan Link OAuth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3b. Siapkan Link OAuth": {
+      "main": [
+        [
+          {
+            "node": "3c. Kirim Link OAuth ke Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3d. Selesaikan Callback OAuth di Docker": {
+      "main": [
+        [
+          {
+            "node": "3e. Cek Hasil Login OAuth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3e. Cek Hasil Login OAuth": {
+      "main": [
+        [
+          {
+            "node": "3f. Info Status OAuth & Minta Tokoh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5a. Info Mulai Agent 1": {
+      "main": [
+        [
+          {
+            "node": "5b. Status Mengetik Agent 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5b. Status Mengetik Agent 1": {
+      "main": [
+        [
+          {
+            "node": "5c. Eksekusi Agent 1 di Docker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5c. Eksekusi Agent 1 di Docker": {
+      "main": [
+        [
+          {
+            "node": "5d. Format Hasil & Approval Agent 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5d. Format Hasil & Approval Agent 1": {
+      "main": [
+        [
+          {
+            "node": "5e. Kirim Hasil Agent 1 ke Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7a. Info Mulai Render Agent 2": {
+      "main": [
+        [
+          {
+            "node": "7b. Status Uploading Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7b. Status Uploading Video": {
+      "main": [
+        [
+          {
+            "node": "7c. Eksekusi Agent 2 di Docker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7c. Eksekusi Agent 2 di Docker": {
+      "main": [
+        [
+          {
+            "node": "7d. Parse Path Video MP4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7d. Parse Path Video MP4": {
+      "main": [
+        [
+          {
+            "node": "7e. Baca File MP4 di Docker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7e. Baca File MP4 di Docker": {
+      "main": [
+        [
+          {
+            "node": "7f. Kirim Video Motion ke Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "de7b3291e859e0bbffadf69de97ce72fefbfbef397617d2ca02081179e8a5c82"
+  }
+}
+

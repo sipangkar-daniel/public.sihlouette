@@ -24,7 +24,7 @@ S(no, {
 ```
 - `S(no, ...)` mengambil `start` dan `dur` adegan nomor `no` dari `T` (timing di checkpoint) dan menambah `0.28` dtk tumpang tindih untuk crossfade halus.
 - `CAPTIONS = [{a, b, text}]` menampilkan subtitle di waktu global `a..b`.
-- `PROFIL` menampilkan watermark `@ceritasejenak` di kanan tengah (`#wm`).
+- `PROFIL` menampilkan watermark `@public.silhouette` di kanan tengah (`#wm`).
 
 ## 2. Aturan Deterministik (Wajib)
 - **Dilarang:** CSS `animation`/`transition`, `Math.random()`, `Date.now()`, `performance.now()`, `setTimeout`/`setInterval`, `requestAnimationFrame` di dalam kode adegan.
@@ -57,4 +57,3 @@ S(no, {
 - `applyImpactFlash(flashEl, dt, tHit, dur=0.14, maxOp=0.42)` — Kilatan cahaya benturan singkat.
 - `createAtmosphere(parentSvg, opts)` — Membuat partikel debu melayang, *god rays*, *vignette*, dan `flash` rect; panggil `.update(dt)` tiap frame.
 - `getMicroExpression(dt, opts)` — Menghasilkan `{ eyeScaleY, breathScaleY, walkBobY, walkTilt }` untuk akting mikro karakter kustom.
-- `spawnCharacter(parent, charId, opts)` — (Otomatis disematkan dari `v3/assets/characters-master.js` saat dipanggil) Merender karakter dengan anatomi wajah unik dan method `.animate(dt, state)`.

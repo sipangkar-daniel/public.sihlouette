@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# konten-animasi v2 - Hybrid Timing & Audio Merger (Supports Native Python WAV + FFmpeg Fallback)
+# Studio Motion V3 - dibuat oleh Daniel Sipangkar (Hybrid Timing & Audio Merger)
 """Gabung file VO (bila lebih dari satu), hitung start/dur tiap adegan + CAPTIONS, ekspor .srt, simpan ke checkpoint.
 
 Keunggulan V2:

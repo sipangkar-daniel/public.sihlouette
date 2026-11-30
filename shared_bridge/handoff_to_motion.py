@@ -3,7 +3,7 @@
 
 Membaca `shared_bridge/handoff_script.json` yang dihasilkan oleh Agent 1 (Scriptwriter),
 lalu menginisialisasi folder proyek baru dan `CHECKPOINT-<slug>.md` di dalam
-`video_motion/output_renders/<no>-<slug>-<DD-MM-YYYY>/` agar siap diproduksi oleh Agent 2 (Video Motion).
+`output/video_motion/<no>-<slug>-<DD-MM-YYYY>/` agar siap diproduksi oleh Agent 2 (Video Motion).
 
 Cara pakai:
   python shared_bridge/handoff_to_motion.py
@@ -20,7 +20,7 @@ WORKSPACE_ROOT = BRIDGE_DIR.parent
 HANDOFF_JSON = BRIDGE_DIR / "handoff_script.json"
 VIDEO_MOTION_DIR = WORKSPACE_ROOT / "video_motion"
 SCRIPTS_DIR = VIDEO_MOTION_DIR / "skills" / "scripts"
-OUTPUT_RENDERS_DIR = VIDEO_MOTION_DIR / "output_renders"
+OUTPUT_RENDERS_DIR = WORKSPACE_ROOT / "output" / "video_motion"
 PROFIL_PATH = VIDEO_MOTION_DIR / "profil-lembaga.json"
 
 sys.path.insert(0, str(SCRIPTS_DIR))
@@ -88,6 +88,7 @@ def convert_handoff_to_checkpoint(handoff_path=HANDOFF_JSON, force_new=False):
         "next": "Tahap 2 & 3: Generate Voicebox VO, Musik + 14 SFX, dan Tulis Animasi Sinematik (scenes-*.js)",
         "keputusan": {
             "jenis_naskah": kep.get("jenis_naskah", "storytelling"),
+            "teknik_storytelling": kep.get("teknik_storytelling", kep.get("jenis_naskah", "blind-item")),
             "platform": kep.get("platform", "TikTok / YouTube Shorts / Instagram Reels"),
             "rasio": kep.get("rasio", "9:16"),
             "durasi_target": kep.get("durasi_target", "55-65 dtk"),

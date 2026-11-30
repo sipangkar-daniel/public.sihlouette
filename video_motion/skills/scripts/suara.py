@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# konten-animasi v2 - Hybrid Procedural Audio & SFX Synthesizer (Gabungan PANDUAN-VIDEO-MOTION + ScreenRecordID)
+# Studio Motion V3 - dibuat oleh Daniel Sipangkar (Hybrid Procedural Audio & SFX Synthesizer)
 """Synthesize multi-layered background music, procedural sound effects (SFX), and optional VO ducking mix.
 
 Usage:
@@ -113,7 +113,7 @@ def main():
 
     save_wav(out_dir / 'musik-sintetis.wav', m)
 
-    # 2. SYNTHESIZE RICH TACTILE SFX (12 types from PANDUAN-VIDEO-MOTION + ScreenRecordID)
+    # 2. SYNTHESIZE RICH TACTILE SFX (14 procedural sound types)
     s = [0.0] * N
 
     def nada(t0, f0, f1, d, g, kotak=False):

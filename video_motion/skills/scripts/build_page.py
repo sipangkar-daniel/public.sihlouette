@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# konten-animasi v1 - dibuat oleh Daniel Sipangkar
+# Studio Motion V3 - dibuat oleh Daniel Sipangkar
 """Build the copy-friendly HTML page for a Gemini TTS voice-over job.
 
 Usage: python build_page.py job.json output.html

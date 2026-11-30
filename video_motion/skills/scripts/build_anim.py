@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# konten-animasi v3 - Rakit animasi HTML dari checkpoint + file adegan
+# Studio Motion V3 - dibuat oleh Daniel Sipangkar (Rakit animasi HTML dari checkpoint + file adegan)
 """Rakit animasi HTML dari checkpoint + file adegan (Otomatis menyematkan <audio id="vo"> untuk preview bersuara).
 
   python build_anim.py CHECKPOINT-nama.md --dir anim/ --out nama.html [--logo logo.png] [--characters]
@@ -36,7 +36,6 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--logo", help="file logo PNG/JPG/SVG (opsional)")
     ap.add_argument("--audio", help="nama file audio untuk preview HTML (default: otomatis dari checkpoint)")
-    ap.add_argument("--characters", action="store_true", help="paksa sematkan v3/assets/characters-master.js")
     a = ap.parse_args()
     st = ck.load(a.ckpt)
     k = st.get("keputusan", {})
@@ -53,8 +52,6 @@ def main():
         if not files:
             sys.exit("Tidak ada scenes-*.js di " + a.dir)
         scenes = "\n".join(f.read_text(encoding="utf-8") for f in files)
-    char_master_path = pathlib.Path(__file__).parent.parent / "assets" / "characters-master.js"
-    needs_chars = a.characters or ("spawnCharacter" in shared) or ("spawnCharacter" in scenes) or ("CHARACTER_DB" in shared) or ("CHARACTER_DB" in scenes)
     if needs_chars and char_master_path.exists() and "MASTER CHARACTER VISUAL ENGINE" not in shared:
         shared = char_master_path.read_text(encoding="utf-8") + "\n\n" + shared
     tpl = (pathlib.Path(__file__).parent.parent / "assets" / "engine-template.html").read_text(encoding="utf-8")

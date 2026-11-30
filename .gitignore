@@ -14,3 +14,5 @@ crawl_data/
 _cdp_profile_*/
 *-main-temp.mp4
 *.concat.txt
+output/video_motion/*
+!output/video_motion/.gitkeep

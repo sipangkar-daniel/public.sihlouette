@@ -1,38 +1,55 @@
 #!/usr/bin/env python3
-# konten-animasi v3 - Unified Video Motion Pipeline (Terminal Wizard + CLI + Chat + Dual MP4 Outro Merger)
-"""Satu Pipeline Terpadu untuk Cerita Sejenak Studio V3 (Bisa dijalankan lewat Terminal Interaktif maupun Chat/CLI).
+# Studio Motion V3 - dibuat oleh Daniel Sipangkar (Unified Video Motion Pipeline)
+"""Satu Pipeline Terpadu untuk Public Silhouette Studio V3 (Bisa dijalankan lewat Terminal Interaktif maupun Chat/CLI).
 
 CARA PAKAI:
 1. Mode Form Interaktif di Terminal (Wizard):
-   python v3/scripts/pipeline.py
-   (atau: python v3/scripts/pipeline.py wizard)
+   python video_motion/skills/scripts/pipeline.py
+   (atau: python video_motion/skills/scripts/pipeline.py wizard)
    -> Akan menanyakan Judul, Cerita, Pilihan Style, Mood Musik, Rasio, dan Voicebox.
    -> Otomatis membuat proyek sampai jadi HTML & membukanya untuk kamu review.
-   -> Setelah kamu ketik "y" (setuju review), otomatis merender 2 video MP4 yang sudah digabung dengan Outro:
-      1) <slug>-tiktok.mp4  (Video Cerita + Outro Liquid Tab TikTok)
-      2) <slug>-youtube.mp4 (Video Cerita + Outro Liquid Tab YouTube Shorts)
+   -> Setelah kamu ketik "y" (setuju review), otomatis merender 2 video MP4:
+      1) <slug>-watermark.mp4   (Dengan watermark channel)
+      2) <slug>-nowatermark.mp4 (Bersih tanpa watermark)
 
 2. Mode Chat / CLI Langsung:
    - Tahap Buat HTML untuk Review:
-     python v3/scripts/pipeline.py run --title "Judul" --story-file cerita.txt --style stop-motion --mood warm
-   - Tahap Setelah Review Disetujui (Export 2 MP4 + Outro TikTok & YouTube):
-     python v3/scripts/pipeline.py export-mp4 --project-dir "output/1-..." [--fps 24] [--scale 1.0]
+     python video_motion/skills/scripts/pipeline.py run --title "Judul" --story-file cerita.txt --style stop-motion --mood warm
+   - Tahap Setelah Review Disetujui (Export 2 MP4):
+     python video_motion/skills/scripts/pipeline.py export-mp4 --project-dir "output/video_motion/1-..." [--fps 24] [--scale 1.0]
 """
 import argparse, datetime, json, os, pathlib, re, subprocess, sys, time, urllib.request, webbrowser, zipfile
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 V3_DIR = SCRIPT_DIR.parent
 ROOT_DIR = V3_DIR.parent
-OUTPUT_ROOT = (ROOT_DIR / "output_renders") if (ROOT_DIR / "output_renders").exists() else (ROOT_DIR / "output")
+PROJECT_ROOT = ROOT_DIR.parent
+OUTPUT_ROOT = (PROJECT_ROOT / "output" / "video_motion") if (PROJECT_ROOT / "output").exists() else (ROOT_DIR / "output")
 OUTRO_DIR = (V3_DIR / "assets" / "outro") if (V3_DIR / "assets" / "outro").exists() else (ROOT_DIR / "assets" / "outro")
 PROFIL_PATH = ROOT_DIR / "profil-lembaga.json"
 
 sys.path.insert(0, str(SCRIPT_DIR))
 import checkpoint as ck
 
-VOICEBOX_URL = "http://127.0.0.1:17493"
+VOICEBOX_URL = os.environ.get("VOICEBOX_URL", "")
 DEFAULT_PROFILE_ID = "bf3d549e-b8d2-4ad6-8838-06936011f48a"
 _VB_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def resolve_voicebox_url():
+    global VOICEBOX_URL
+    if VOICEBOX_URL:
+        return VOICEBOX_URL
+    for candidate in ("http://127.0.0.1:17493", "http://host.docker.internal:17493"):
+        try:
+            with _VB_OPENER.open(f"{candidate}/openapi.json", timeout=1.5) as r:
+                if r.status == 200:
+                    VOICEBOX_URL = candidate
+                    return VOICEBOX_URL
+        except Exception:
+            pass
+    VOICEBOX_URL = "http://host.docker.internal:17493" if os.path.exists("/.dockerenv") else "http://127.0.0.1:17493"
+    return VOICEBOX_URL
 
 
 def vb_urlopen(req_or_url, timeout=30):
@@ -133,9 +150,10 @@ def split_story_to_scenes(story_text):
 
 def detect_voicebox_id_config():
     """Prioritize Bahasa Indonesia (language='id') and OmniVoice (engine='omnivoice')."""
+    vb_url = resolve_voicebox_url()
     cfg = {"language": "id", "engine": "omnivoice"}
     try:
-        with vb_urlopen(f"{VOICEBOX_URL}/openapi.json", timeout=5) as resp:
+        with vb_urlopen(f"{vb_url}/openapi.json", timeout=5) as resp:
             spec = json.loads(resp.read().decode("utf-8"))
         gen_props = spec.get("components", {}).get("schemas", {}).get("GenerationRequest", {}).get("properties", {})
         lang_pat = gen_props.get("language", {}).get("pattern", "")
@@ -155,6 +173,7 @@ def detect_voicebox_id_config():
 
 
 def generate_voicebox_chunks(scenes, project_dir, profile_id=DEFAULT_PROFILE_ID, language="id", engine="omnivoice", log_fn=print):
+    vb_url = resolve_voicebox_url()
     mid = max(1, len(scenes) // 2)
     text1 = " ".join(s["vo"].strip() for s in scenes[:mid] if s.get("vo"))
     text2 = " ".join(s["vo"].strip() for s in scenes[mid:] if s.get("vo"))
@@ -168,7 +187,7 @@ def generate_voicebox_chunks(scenes, project_dir, profile_id=DEFAULT_PROFILE_ID,
 
     out_files = []
     for fname, text in chunks:
-        log_fn(f"[Voicebox] Generating {fname} ({len(text)} chars | language={use_lang} | engine={use_eng})...")
+        log_fn(f"[Voicebox] Generating {fname} ({len(text)} chars | language={use_lang} | engine={use_eng} | url={vb_url})...")
         payload = json.dumps({
             "profile_id": profile_id,
             "text": text,
@@ -177,7 +196,7 @@ def generate_voicebox_chunks(scenes, project_dir, profile_id=DEFAULT_PROFILE_ID,
             "normalize": True
         }).encode("utf-8")
         req = urllib.request.Request(
-            f"{VOICEBOX_URL}/generate",
+            f"{vb_url}/generate",
             data=payload,
             headers={"Content-Type": "application/json"},
             method="POST"
@@ -189,7 +208,7 @@ def generate_voicebox_chunks(scenes, project_dir, profile_id=DEFAULT_PROFILE_ID,
             raise RuntimeError(f"Voicebox tidak mengembalikan generation id: {res}")
 
         while True:
-            with vb_urlopen(f"{VOICEBOX_URL}/history/{gen_id}", timeout=30) as hresp:
+            with vb_urlopen(f"{vb_url}/history/{gen_id}", timeout=30) as hresp:
                 h = json.loads(hresp.read().decode("utf-8"))
             st = h.get("status")
             if st in ("completed", "done", "ready"):
@@ -199,7 +218,7 @@ def generate_voicebox_chunks(scenes, project_dir, profile_id=DEFAULT_PROFILE_ID,
             time.sleep(2.5)
 
         dest = project_dir / fname
-        vb_urlretrieve(f"{VOICEBOX_URL}/audio/{gen_id}", str(dest))
+        vb_urlretrieve(f"{vb_url}/audio/{gen_id}", str(dest))
         log_fn(f"[Voicebox] Tersimpan: {dest.name} ({h.get('duration', 0):.1f} dtk)")
         out_files.append(str(dest))
     return out_files
@@ -458,8 +477,8 @@ def init_project(title, story_text, style="stop-motion", jenis="storytelling", r
         "naskah": {
             "scenes": scenes,
             "cek_fakta": [{"kalimat": s["vo"], "fakta": s["vo"], "status": "Sesuai"} for s in scenes[:4]],
-            "caption": f"{title} — Cerita baru setiap hari di @ceritasejenak",
-            "tagar": ["#ceritasejenak", "#ceritapendek", "#animasi", "#kisahinspiratif"]
+            "caption": f"{title} — @public.silhouette",
+            "tagar": ["#publicsilhouette", "#storytelling", "#animasi", "#misteri"]
         },
         "files": {"checkpoint": ckpt_path.name}
     }
@@ -469,9 +488,9 @@ def init_project(title, story_text, style="stop-motion", jenis="storytelling", r
 
 
 def interactive_wizard():
-    """Form Input Interaktif di Terminal (Langkah demi langkah: Input -> Buat HTML -> Review -> Render 2 MP4 + Outro)."""
+    """Form Input Interaktif di Terminal (Langkah demi langkah: Input -> Buat HTML -> Review -> Render 2 MP4)."""
     print("\n" + "=" * 68)
-    print("  @ceritasejenak · STUDIO V3 INTERACTIVE TERMINAL PIPELINE")
+    print("  @public.silhouette · STUDIO V3 INTERACTIVE TERMINAL PIPELINE")
     print("=" * 68)
 
     # 1. Input Judul

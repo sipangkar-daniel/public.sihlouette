@@ -1,0 +1,8 @@
+# Core Video Motion Renderer & Audio Pipeline (Required)
+playwright>=1.40.0
+Pillow>=10.0.0
+imageio-ffmpeg>=0.4.9
+
+# Research & Transcript Extraction Tools for Agent 1 (Optional but Recommended)
+yt-dlp>=2024.1.0
+scrapling>=0.2.0

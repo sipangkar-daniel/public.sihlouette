@@ -17,7 +17,7 @@ Secara default, studio V2 menggunakan **Voicebox Lokal** dengan konfigurasi **Ba
 - **Polling Status:** `GET http://127.0.0.1:17493/history/<generation_id>` hingga `status == "completed"`.
 - **Unduh Audio WAV:** `GET http://127.0.0.1:17493/audio/<generation_id>` -> simpan sebagai `VO-01.wav`, `VO-02.wav`, dst.
 - **Catatan Penting Backend CUDA vs Main Binary:**
-  Jika Voicebox dijalankan menggunakan *CUDA backend* (`%APPDATA%\sh.voicebox.app\backends\cuda\voicebox-server-cuda.exe`), pastikan binary CUDA backend sudah diperbarui ke versi yang sama dengan `C:\Users\Daniel Sipangkar\AppData\Local\Voicebox\voicebox-server.exe` (yang memuat `omnivoice-0.2.1` dan `backend.backends.omnivoice_backend`).
+  Jika Voicebox dijalankan menggunakan *CUDA backend* (`%APPDATA%\sh.voicebox.app\backends\cuda\voicebox-server-cuda.exe`), pastikan binary CUDA backend sudah diperbarui ke versi yang memuat `omnivoice-0.2.1` dan `backend.backends.omnivoice_backend` (atau jalankan langsung backend Python yang sudah di-patch menggunakan `patch_voicebox_id.py`).
 
 ---
 
@@ -85,10 +85,10 @@ Patch checkpoint (teks potongan **tidak** disimpan, karena bisa dibuat ulang dar
  "files": {"paket_vo": "tts-vo.html"}}
 ```
 
-Serahkan `tts-vo.html` dan checkpoint dengan `present_files` (atau publikasikan halaman VO lewat Artifact bila tersedia). Jawaban singkat: jumlah potongan, estimasi durasi (perkiraan kasar), hasil cek kelengkapan, voice yang disarankan, dan kalimat janggal yang perlu diputuskan. Lalu langkah di luar Claude:
+Serahkan `tts-vo.html` dan checkpoint dengan `present_files` (atau publikasikan halaman VO lewat Artifact bila tersedia). Jawaban singkat: jumlah potongan, estimasi durasi (perkiraan kasar), hasil cek kelengkapan, voice yang disarankan, dan kalimat janggal yang perlu diputuskan. Lalu langkah di luar AI Agent:
 
 1. Tes `voice_test` di 2-3 voice, pilih satu. Pakai voice dan Style yang sama untuk semua generate.
-2. Generate. Beberapa potongan berurutan **boleh ditempel sekaligus dalam satu generate**. Tidak perlu memberi tahu Claude potongan mana masuk file mana.
+2. Generate. Beberapa potongan berurutan **boleh ditempel sekaligus dalam satu generate**. Tidak perlu memberi tahu AI Agent potongan mana masuk file mana.
 3. Unduh dan beri nama file urut sesuai isinya, misalnya `VO1-4.wav`, `VO5-8.wav`. Semua file digabung otomatis di Tahap 3 dengan jeda natural.
 4. Durasi video akhirnya mengikuti durasi audio ini, bukan durasi target.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# konten-animasi v1 - dibuat oleh Daniel Sipangkar
+# Studio Motion V3 - dibuat oleh Daniel Sipangkar
 """Durasi dan segmen bicara dari file audio (deteksi jeda dengan ffmpeg).
 
   python probe_audio.py voice.mp3 [--noise -30] [--min-silence 0.35]

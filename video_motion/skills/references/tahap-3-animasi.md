@@ -22,7 +22,6 @@ Baca `engine.md`, `aturan-style.md`, dan file style terpilih di `styles/` (atau 
   - Gunakan `createStageLayers(root)` atau 3 layer kedalaman (`bg`, `world`, `fg`).
   - Gerakkan kamera dengan `applyCameraRig(dt, this.dur, this.layers, opts)` (handheld drift, dolly push-in/pull-out, Dutch tilt, camera inertia, impact shake).
   - Gunakan `applyTransitionFX(root, dt, this.dur, inType, outType)` dan `createAtmosphere(fg, opts)` untuk kedalaman visual setara After Effects.
-  - Gunakan `spawnCharacter(parent, charId, opts)` bila memakai karakter dari `v3/assets/characters-master.js`.
   - Patuhi aturan **Anti-Overlap** (`y_bawah_teks <= y_puncak_kepala - 45*U`) dan gunakan `uid()` untuk setiap elemen `<defs>` SVG.
 
 ## 3. Rakit Animasi HTML Bersuara (`build_anim.py`)
@@ -32,9 +31,8 @@ python v3/scripts/build_anim.py <folder_proyek>/CHECKPOINT-<slug>.md --dir <fold
 ```
 *(Atau jalankan satu perintah terpadu: `python v3/scripts/pipeline.py rebuild --project-dir "<folder_proyek>" --mood <mood> --skip-vo`).*
 
-- `v3/scripts/build_anim.py` otomatis menyematkan:
-  - `v3/assets/engine-template.html` (lengkap dengan `CinematicRig` & watermark `#wm` `@ceritasejenak` di kanan tengah)
-  - `v3/assets/characters-master.js` (otomatis disematkan bila `spawnCharacter` digunakan)
+- `video_motion/skills/scripts/build_anim.py` otomatis menyematkan:
+  - `video_motion/skills/assets/engine-template.html` (lengkap dengan `CinematicRig` & watermark `#wm` `@public.silhouette` di kanan tengah)
   - `<audio id="vo" src="audio-final.wav"></audio>` sehingga preview HTML di browser **langsung bersuara penuh** (Voice Over + Musik + SFX).
 
 ## 4. Verifikasi Visual & Serahkan untuk Review

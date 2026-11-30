@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# konten-animasi v1 - dibuat oleh Daniel Sipangkar
+# Studio Motion V3 - dibuat oleh Daniel Sipangkar
 """Simpan dan baca checkpoint proyek (satu file Markdown yang bisa dibaca manusia).
 
   python checkpoint.py save CHECKPOINT-nama.md patch.json   # gabungkan patch ke state, tulis ulang file
@@ -96,7 +96,7 @@ def render(st):
         out += ["", "## File proyek (unduh dan simpan)", ""] + ["- %s: `%s`" % (a, b) for a, b in f.items()]
     if st.get("catatan"):
         out += ["", "## Catatan", ""] + ["- " + c for c in st["catatan"]]
-    out += ["", "<!-- Jangan ubah blok di bawah ini. Isinya dibaca Claude untuk melanjutkan proyek. -->",
+    out += ["", "<!-- Jangan ubah blok di bawah ini. Isinya dibaca AI Agent untuk melanjutkan proyek. -->",
             "<!-- STATE", json.dumps(st, ensure_ascii=False, indent=1), "STATE -->", ""]
     return "\n".join(out)
 
