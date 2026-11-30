@@ -16,3 +16,5 @@ _cdp_profile_*/
 *.concat.txt
 output/video_motion/*
 !output/video_motion/.gitkeep
+output/script_writer/*
+!output/script_writer/.gitkeep
